@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendify | Student Attendance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .nav-link {
+      transition: all 0.3s;
+    }
+    .nav-link:hover {
+      transform: translateX(8px);
+    }
+    .attendance-card {
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .attendance-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    }
+    table {
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 12px 16px;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <div class="flex h-screen">
+
+    <!-- Sidebar -->
+    <div class="w-72 bg-white border-r border-gray-200 flex flex-col">
+      <div class="p-6 border-b">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white text-2xl font-bold">
+            📅
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold text-gray-800">Attendify</h1>
+            <p class="text-sm text-gray-500">Student Attendance</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 p-4">
+        <div onclick="showSection('dashboard')" class="nav-link flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-xl cursor-pointer active">
+          <i class="fa-solid fa-house w-5"></i>
+          <span class="font-medium">Dashboard</span>
+        </div>
+        <div onclick="showSection('mark')" class="nav-link flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-xl cursor-pointer">
+          <i class="fa-solid fa-check-circle w-5"></i>
+          <span class="font-medium">Mark Attendance</span>
+        </div>
+        <div onclick="showSection('records')" class="nav-link flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-xl cursor-pointer">
+          <i class="fa-solid fa-table w-5"></i>
+          <span class="font-medium">Attendance Records</span>
+        </div>
+        <div onclick="showSection('students')" class="nav-link flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-blue-50 rounded-xl cursor-pointer">
+          <i class="fa-solid fa-users w-5"></i>
+          <span class="font-medium">Students</span>
+        </div>
+      </div>
+
+      <div class="p-4 border-t">
+        <div class="bg-blue-50 rounded-2xl p-4 text-center">
+          <p class="text-sm text-blue-600 font-medium">Class 10 - A</p>
+          <p class="text-xs text-gray-500 mt-1">Total Students: <span id="total-students-sidebar">0</span></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 overflow-auto">
+
+      <!-- Top Navbar -->
+      <nav class="bg-white border-b px-8 py-5 flex items-center justify-between sticky top-0 z-10">
+        <div class="flex items-center gap-4">
+          <h2 id="page-title" class="text-2xl font-semibold text-gray-800">Dashboard</h2>
+        </div>
+        
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-2 bg-gray-100 rounded-full px-4 py-2 text-sm">
+            <i class="fa-solid fa-calendar text-gray-500"></i>
+            <span id="current-date" class="font-medium text-gray-700"></span>
+          </div>
+          
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <p class="font-medium text-sm">Mr. Sharma</p>
+              <p class="text-xs text-gray-500">Teacher</p>
+            </div>
+            <div class="w-9 h-9 bg-gradient-to-br from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center text-white font-bold">
+              MS
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Dashboard Section -->
+      <div id="dashboard-section" class="p-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div class="bg-white rounded-3xl p-6 attendance-card shadow-sm">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-gray-500 text-sm">Present Today</p>
+                <p id="present-count" class="text-5xl font-bold text-green-600 mt-2">32</p>
+              </div>
+              <div class="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center text-3xl">✅</div>
+            </div>
+            <p class="text-green-600 text-sm mt-4">84% attendance</p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 attendance-card shadow-sm">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-gray-500 text-sm">Absent Today</p>
+                <p id="absent-count" class="text-5xl font-bold text-red-600 mt-2">6</p>
+              </div>
+              <div class="w-12 h-12 bg-red-100 rounded-2xl flex items-center justify-center text-3xl">❌</div>
+            </div>
+            <p class="text-red-600 text-sm mt-4">16% absent</p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 attendance-card shadow-sm">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-gray-500 text-sm">Avg Attendance</p>
+                <p id="avg-attendance" class="text-5xl font-bold text-blue-600 mt-2">87%</p>
+              </div>
+              <div class="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-3xl">📊</div>
+            </div>
+            <p class="text-blue-600 text-sm mt-4">This Month</p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 attendance-card shadow-sm">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-gray-500 text-sm">Total Students</p>
+                <p id="total-students" class="text-5xl font-bold text-purple-600 mt-2">38</p>
+              </div>
+              <div class="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-3xl">👥</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-10">
+          <h3 class="text-xl font-semibold mb-4">Recent Attendance</h3>
+          <div id="recent-attendance" class="bg-white rounded-3xl p-6 shadow-sm">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Mark Attendance Section -->
+      <div id="mark-section" class="p-8 hidden">
+        <div class="bg-white rounded-3xl p-8 shadow-sm max-w-4xl mx-auto">
+          <div class="flex justify-between items-center mb-8">
+            <div>
+              <h3 class="text-2xl font-semibold">Mark Attendance</h3>
+              <input type="date" id="attendance-date" class="mt-3 border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:border-blue-500">
+            </div>
+            <button onclick="saveAttendance()" 
+                    class="bg-blue-600 text-white px-8 py-3 rounded-2xl font-medium hover:bg-blue-700 transition flex items-center gap-2">
+              <i class="fa-solid fa-save"></i>
+              Save Attendance
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead>
+                <tr class="bg-gray-100">
+                  <th class="text-left rounded-l-2xl">Roll No</th>
+                  <th class="text-left">Student Name</th>
+                  <th class="text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="student-list-mark" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Records Section -->
+      <div id="records-section" class="p-8 hidden">
+        <div class="bg-white rounded-3xl shadow-sm">
+          <div class="p-6 border-b flex justify-between items-center">
+            <h3 class="text-xl font-semibold">Attendance Records</h3>
+            <input type="text" id="search-records" placeholder="Search by date or student..." 
+                   class="border border-gray-300 rounded-2xl px-5 py-3 focus:outline-none w-80">
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full" id="records-table">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="text-left">Date</th>
+                  <th class="text-left">Present</th>
+                  <th class="text-left">Absent</th>
+                  <th class="text-center">Percentage</th>
+                  <th class="text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody id="records-body" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Students Section -->
+      <div id="students-section" class="p-8 hidden">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-2xl font-semibold">All Students</h3>
+          <button onclick="showAddStudentModal()" 
+                  class="bg-green-600 text-white px-6 py-3 rounded-2xl font-medium hover:bg-green-700 transition flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i> Add Student
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="students-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Student Modal -->
+  <div id="add-student-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-3xl p-8 w-full max-w-md">
+      <h3 class="text-2xl font-semibold mb-6">Add New Student</h3>
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Roll Number</label>
+          <input id="new-roll" type="text" class="w-full border border-gray-300 rounded-2xl px-4 py-3 focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Full Name</label>
+          <input id="new-name" type="text" class="w-full border border-gray-300 rounded-2xl px-4 py-3 focus:outline-none focus:border-blue-500">
+        </div>
+      </div>
+
+      <div class="flex gap-3 mt-8">
+        <button onclick="hideAddStudentModal()" 
+                class="flex-1 py-4 text-gray-700 font-medium border border-gray-300 rounded-2xl hover:bg-gray-50">
+          Cancel
+        </button>
+        <button onclick="addNewStudent()" 
+                class="flex-1 py-4 bg-green-600 text-white font-medium rounded-2xl hover:bg-green-700">
+          Add Student
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sample Data
+    let students = [
+      { id: 1, roll: "01", name: "Aarav Sharma" },
+      { id: 2, roll: "02", name: "Priya Patel" },
+      { id: 3, roll: "03", name: "Rohan Gupta" },
+      { id: 4, roll: "04", name: "Ananya Singh" },
+      { id: 5, roll: "05", name: "Vivaan Kumar" },
+      { id: 6, roll: "06", name: "Ishita Mehta" },
+      { id: 7, roll: "07", name: "Arjun Rao" },
+      { id: 8, roll: "08", name: "Sneha Verma" }
+    ];
+
+    let attendanceRecords = {}; // date -> {present: [], absent: []}
+
+    // Tailwind script already included
+
+    function renderStudents() {
+      // Sidebar count
+      document.getElementById('total-students-sidebar').textContent = students.length;
+      document.getElementById('total-students').textContent = students.length;
+
+      // Mark Attendance Table
+      const tbody = document.getElementById('student-list-mark');
+      tbody.innerHTML = '';
+      
+      students.forEach(student => {
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-gray-50';
+        row.innerHTML = `
+          <td class="font-medium">${student.roll}</td>
+          <td>${student.name}</td>
+          <td class="text-center">
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="check-${student.id}" checked 
+                     class="w-6 h-6 accent-green-600 cursor-pointer">
+              <span class="ml-3 text-sm font-medium text-green-600">Present</span>
+            </label>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      // Students Grid
+      const grid = document.getElementById('students-grid');
+      grid.innerHTML = '';
+      
+      students.forEach(student => {
+        const div = document.createElement('div');
+        div.className = "bg-white rounded-3xl p-6 shadow-sm border border-gray-100";
+        div.innerHTML = `
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-500 text-white rounded-2xl flex items-center justify-center font-bold text-xl">
+              ${student.name.substring(0,1)}
+            </div>
+            <div>
+              <p class="font-semibold">${student.name}</p>
+              <p class="text-sm text-gray-500">Roll No: ${student.roll}</p>
+            </div>
+          </div>
+          <div class="mt-6 pt-6 border-t text-xs text-gray-500 flex justify-between">
+            <div>Attendance</div>
+            <div class="text-green-600 font-medium">92%</div>
+          </div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function saveAttendance() {
+      const dateInput = document.getElementById('attendance-date');
+      let date = dateInput.value;
+      
+      if (!date) {
+        date = new Date().toISOString().split('T')[0];
+        dateInput.value = date;
+      }
+
+      const present = [];
+      students.forEach(student => {
+        const checkbox = document.getElementById(`check-${student.id}`);
+        if (checkbox && checkbox.checked) {
+          present.push(student.id);
+        }
+      });
+
+      attendanceRecords[date] = {
+        present: present,
+        total: students.length
+      };
+
+      alert(`✅ Attendance saved for ${date}`);
+      renderRecentAttendance();
+      renderRecords();
+    }
+
+    function renderRecentAttendance() {
+      const container = document.getElementById('recent-attendance');
+      let html = `<div class="grid grid-cols-2 md:grid-cols-4 gap-4">`;
+      
+      Object.keys(attendanceRecords).slice(0, 4).forEach(date => {
+        const data = attendanceRecords[date];
+        const presentCount = data.present.length;
+        const percent = Math.round((presentCount / data.total) * 100);
+        
+        html += `
+          <div class="bg-gray-50 rounded-2xl p-4">
+            <p class="text-xs text-gray-500">${date}</p>
+            <p class="text-3xl font-bold mt-1">${presentCount}/${data.total}</p>
+            <div class="h-2 bg-gray-200 rounded-full mt-3 overflow-hidden">
+              <div class="h-full bg-green-500 rounded-full" style="width: ${percent}%"></div>
+            </div>
+          </div>
+        `;
+      });
+      
+      html += `</div>`;
+      container.innerHTML = html || `<p class="text-gray-500 text-center py-10">No attendance records yet</p>`;
+    }
+
+    function renderRecords() {
+      const tbody = document.getElementById('records-body');
+      tbody.innerHTML = '';
+
+      Object.keys(attendanceRecords).sort().reverse().forEach(date => {
+        const data = attendanceRecords[date];
+        const present = data.present.length;
+        const absent = data.total - present;
+        const percent = Math.round((present / data.total) * 100);
+
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-gray-50';
+        row.innerHTML = `
+          <td class="font-medium">${date}</td>
+          <td class="text-green-600">${present}</td>
+          <td class="text-red-600">${absent}</td>
+          <td class="text-center">
+            <span class="px-4 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">${percent}%</span>
+          </td>
+          <td class="text-center">
+            <button onclick="viewDateAttendance('${date}')" 
+                    class="text-blue-600 hover:text-blue-800 font-medium text-sm">
+              View
+            </button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function viewDateAttendance(date) {
+      const record = attendanceRecords[date];
+      if (!record) return;
+
+      let text = `Attendance on ${date}\n\nPresent: ${record.present.length} students\n\n`;
+      students.forEach(s => {
+        if (record.present.includes(s.id)) {
+          text += `✅ ${s.roll} - ${s.name}\n`;
+        }
+      });
+      alert(text);
+    }
+
+    function showAddStudentModal() {
+      document.getElementById('add-student-modal').classList.remove('hidden');
+    }
+
+    function hideAddStudentModal() {
+      document.getElementById('add-student-modal').classList.add('hidden');
+      document.getElementById('new-roll').value = '';
+      document.getElementById('new-name').value = '';
+    }
+
+    function addNewStudent() {
+      const roll = document.getElementById('new-roll').value.trim();
+      const name = document.getElementById('new-name').value.trim();
+
+      if (!roll || !name) {
+        alert("Please fill all fields");
+        return;
+      }
+
+      const newId = Math.max(...students.map(s => s.id)) + 1;
+
+      students.push({
+        id: newId,
+        roll: roll,
+        name: name
+      });
+
+      renderStudents();
+      hideAddStudentModal();
+      alert("Student added successfully!");
+    }
+
+    function showSection(section) {
+      // Hide all sections
+      document.getElementById('dashboard-section').classList.add('hidden');
+      document.getElementById('mark-section').classList.add('hidden');
+      document.getElementById('records-section').classList.add('hidden');
+      document.getElementById('students-section').classList.add('hidden');
+
+      // Show selected
+      if (section === 'dashboard') {
+        document.getElementById('dashboard-section').classList.remove('hidden');
+        document.getElementById('page-title').textContent = 'Dashboard';
+      } else if (section === 'mark') {
+        document.getElementById('mark-section').classList.remove('hidden');
+        document.getElementById('page-title').textContent = 'Mark Attendance';
+      } else if (section === 'records') {
+        document.getElementById('records-section').classList.remove('hidden');
+        document.getElementById('page-title').textContent = 'Attendance Records';
+        renderRecords();
+      } else if (section === 'students') {
+        document.getElementById('students-section').classList.remove('hidden');
+        document.getElementById('page-title').textContent = 'Students';
+      }
+    }
+
+    // Initialize
+    function init() {
+      // Set today's date
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-IN', { 
+        weekday: 'short', month: 'short', day: 'numeric' 
+      });
+      document.getElementById('attendance-date').value = today;
+
+      // Sample attendance record
+      attendanceRecords[today] = {
+        present: [1,2,3,4,5,6,7],
+        total: students.length
+      };
+
+      renderStudents();
+      renderRecentAttendance();
+      renderRecords();
+
+      // Show dashboard by default
+      showSection('dashboard');
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
